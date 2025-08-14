@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <title>Título de la página</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        #videoPlayer {
+            width: 800px;
+            height: 350px;
+            margin-bottom: 20px;
+        }
+        #playlist {
+            width: 600px;
+            list-style-type: none;
+            padding: 0;
+        }
+        #playlist li {
+            text-align: center;
+            color:black;
+            padding: 10px;
+            cursor: pointer;
+            border: 1px solid #ccc;
+            margin-bottom: 5px;
+            background-color: #f9f9f9;
+        }
+        #playlist li:hover {
+            background-color: #e0e0e0;
+        }
+        #playlist li.active {
+            background-color: #007bff;
+            color: white;
+            font-weight: bold;
+        }
+        #centrar_{
+            margin-top:20px;
+            display: flex;
+            flex-direction: column;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            align-content: center;
+        }
+    </style>
+
+</head>
+<body>
+<div id="centrar_">
+    <video id="videoPlayer" controls controlsList="nodownload" preload="metadata"></video>
+      <ul id="playlist">
+        <li data-video="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4">video 01</li>
+        <li data-video="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4">video 02</li>
+        <li data-video="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4">video 03</li>
+      </ul>
+</div>
+<script>
+    const videoPlayer = document.getElementById('videoPlayer');
+        const playlist = document.getElementById('playlist');
+        
+        /**
+         * Función para cargar y reproducir un video específico.
+         * @param {string} url La URL del archivo de video.
+         */
+        function cargarVideo(url) {
+            if (videoPlayer) {
+                videoPlayer.src = url;
+                videoPlayer.load();
+                videoPlayer.play().catch(error => {
+                    console.error("La reproducción automática falló:", error);
+                });
+            }
+        }
+
+        /**
+         * Actualiza el estado visual de los elementos de la lista de reproducción.
+         * @param {HTMLElement} activeElement El elemento <li> que está actualmente activo.
+         */
+        function actualizarListaActiva(activeElement) {
+            const items = playlist.querySelectorAll('li');
+            items.forEach(item => {
+                item.classList.remove('active');
+            });
+            activeElement.classList.add('active');
+        }
+
+        // Evento para los elementos de la lista de reproducción (usando delegación)
+        playlist.addEventListener('click', function(event) {
+            if (event.target.tagName === 'LI') {
+                const url = event.target.getAttribute('data-video');
+                cargarVideo(url);
+                actualizarListaActiva(event.target);
+            }
+        });
+
+        // --- LÓGICA DE REPRODUCCIÓN AUTOMÁTICA ---
+        videoPlayer.addEventListener('ended', function() {
+            // Obtenemos el elemento <li> que está actualmente activo
+            const currentActiveItem = playlist.querySelector('li.active');
+            if (currentActiveItem) {
+                // Encontramos el siguiente hermano (el siguiente elemento <li> en la lista)
+                const nextItem = currentActiveItem.nextElementSibling;
+
+                if (nextItem && nextItem.tagName === 'LI') { // Aseguramos que sea un <li> y que exista
+                    const nextVideoUrl = nextItem.getAttribute('data-video');
+                    cargarVideo(nextVideoUrl);
+                    actualizarListaActiva(nextItem);
+                } else {
+                    // Si no hay un siguiente video, significa que hemos llegado al final
+                    console.log("Fin de la lista de reproducción. Deteniendo.");
+                    // Puedes añadir aquí cualquier acción adicional si lo deseas
+                }
+            }
+        });
+
+        // Cargamos el primer video de la lista al cargar la página
+        window.addEventListener('load', function() {
+            const firstVideoItem = playlist.querySelector('li');
+            if (firstVideoItem) {
+                const initialUrl = firstVideoItem.getAttribute('data-video');
+                cargarVideo(initialUrl);
+                actualizarListaActiva(firstVideoItem);
+            }
+        });
+</script>
+</body>
+</html>
